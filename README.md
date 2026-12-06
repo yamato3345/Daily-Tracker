@@ -34,6 +34,17 @@
 
 Відкрийте **Servers → Register → Server** і вкажіть у вкладці **Connection** хост `localhost`, порт `5433`, базу й користувача `daily_tracker`. Пароль візьміть із `POSTGRES_PASSWORD` у `.env`.
 
+## Розгортання бекенду на Render
+
+Створіть **Web Service** з **Language** `Docker` і **Root Directory** `server`. Dockerfile запускає API на порту `10000` і готує схему перед стартом.
+
+У **Environment Variables** додайте такі параметри:
+
+- `ConnectionStrings__Tracker` зі значенням `Host=INTERNAL_HOST;Port=5432;Database=DATABASE;Username=USERNAME;Password=PASSWORD;SSL Mode=Require`. Заповніть поля з **Internal connection details** бази Render Postgres у тому самому регіоні.
+- `ASPNETCORE_FORWARDEDHEADERS_ENABLED` зі значенням `true`, щоб API розпізнавав HTTPS після проксі Render.
+
+Для фронтенду на Vercel налаштуйте проксі з `/api/:path*` до `https://YOUR-SERVICE.onrender.com/api/:path*`. Клієнт використовує цей маршрут для сесій, реєстрації та завдань.
+
 ## Структура
 
 - `server/Accounts` містить реєстрацію, вхід і вихід через ASP.NET Core Identity. Сесія зберігається в HttpOnly cookie. API перевіряє CSRF-токени для запитів, які змінюють дані, і обмежує частоту спроб входу та реєстрації.
